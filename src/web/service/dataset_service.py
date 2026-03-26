@@ -280,6 +280,15 @@ class DatasetService:
         if size_levels and self._size_bucket(payload.get("size")) not in size_levels:
             return False
 
+        min_size_bytes = query.get("min_size_bytes")
+        if min_size_bytes is not None:
+            try:
+                normalized_min_size = int(min_size_bytes)
+            except (TypeError, ValueError):
+                normalized_min_size = None
+            if normalized_min_size is not None and int(payload.get("size") or 0) < max(0, normalized_min_size):
+                return False
+
         status_filters = {self._normalize_dataset_status(item) for item in self._normalize_tag_list(query.get("statuses"))}
         if status_filters and self._normalize_dataset_status(payload.get("status")) not in status_filters:
             return False
@@ -295,6 +304,11 @@ class DatasetService:
                 value = value.item()
             except Exception:
                 pass
+        if hasattr(value, "as_py") and callable(getattr(value, "as_py")):
+            try:
+                value = value.as_py()
+            except Exception:
+                pass
         if isinstance(value, (datetime, date)):
             return value.isoformat()
         if isinstance(value, bytes):
@@ -304,6 +318,13 @@ class DatasetService:
                 return None
         except Exception:
             pass
+        if hasattr(value, "tolist") and not isinstance(value, (str, bytes, bytearray, list, tuple, set, dict)):
+            try:
+                converted = value.tolist()
+            except Exception:
+                converted = value
+            if converted is not value:
+                return DatasetService._normalize_scalar(converted)
         if isinstance(value, (list, tuple, set)):
             return [DatasetService._normalize_scalar(item) for item in value]
         if isinstance(value, dict):
@@ -1149,7 +1170,7 @@ class DatasetService:
 
         hf_meta = self._extract_hf_metadata(info)
         dataset_name = self._normalize_text(name) or self._normalize_text(hf_meta.get("pretty_name")) or clean_repo_id.split("/")[-1]
-        description = self._normalize_text(note) or self._normalize_text(hf_meta.get("description"))
+        description = self._normalize_text(note)
         language_tags = self._normalize_language_tags(hf_meta.get("language_tags"), None)
         language = self._primary_language_from_tags(language_tags, "multi")
 

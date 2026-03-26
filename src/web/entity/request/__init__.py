@@ -10,7 +10,9 @@ from .dataset_request import (
     HuggingFaceDatasetImportRequest,
 )
 from .reasoning_distillation_request import ReasoningDistillationStartRequest
+from .user_preference_request import UserPreferenceUpdateRequest
 from .user_request import UserCreateRequest, UserUpdateRequest
+from .workflow_assistant_request import WorkflowAssistantChatRequest, WorkflowAssistantMessage
 
 __all__ = [
     "LoginRequest",
@@ -29,4 +31,7 @@ __all__ = [
     "AgenticSynthesisStartRequest",
     "AgenticSynthesisTaskQueryRequest",
     "ReasoningDistillationStartRequest",
+    "UserPreferenceUpdateRequest",
+    "WorkflowAssistantChatRequest",
+    "WorkflowAssistantMessage",
 ]
