@@ -7,10 +7,6 @@ Currently retained:
 - User authentication and session flow (`/api/auth/login`, `/api/auth/logout`, `/api/auth/session`)
 - User management APIs (`/api/users`)
 
-Removed:
-- Multi-agent features
-- Other business features such as chat, admin, and database probing/execution
-
 ## Run
 
 ```bash
